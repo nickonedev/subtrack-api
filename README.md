@@ -1,98 +1,115 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🚀 Subtrack API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+> A robust, robust, tenant-isolated RESTful API for tracking subscriptions, financial categories, and recurring payments.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
-## Description
+## 📖 Overview
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Subtrack API is designed to solve the problem of fragmented recurring expenses. It provides a solid backend foundation to manage users, group expenses into customizable categories, calculate billing cycles (weekly, monthly, yearly), and track individual payments with complete historical integrity via soft-deletes.
 
-## Project setup
+All data is strictly **tenant-isolated**, ensuring that users only have access to their respective resources through secure JWT validation.
 
-```bash
-$ pnpm install
-```
+## ✨ Key Features
 
-## Compile and run the project
+- **🔒 Secure Authentication:** JWT-based user registration and login flows.
+- **🏢 Tenant Isolation:** Strict internal checks ensure users can only read, update, or delete their own data.
+- **💳 Subscription Engine:** Automatic calculation of next payment dates based on customizable billing cycles.
+- **📊 Payment History (Soft-Delete):** Track every payment safely. Instead of hard-deleting records, the system uses logical soft-deletes to maintain financial audit trails.
+- **🎨 Custom Categories:** Group subscriptions visually with custom names, hex colors, and emojis.
+- **🐳 Dockerized Infrastructure:** Fully optimized multi-stage `Dockerfile` and `docker-compose.yml` for zero-friction local development.
+- **🛡️ Type Safety & Validation:** End-to-end data validation using `class-validator` and DTOs.
+- **🧪 100% Test Coverage Strategy:** Comprehensive Jest unit tests with isolated service dependencies.
 
-```bash
-# development
-$ pnpm run start
+---
 
-# watch mode
-$ pnpm run start:dev
+## 🛠️ Tech Stack
 
-# production mode
-$ pnpm run start:prod
-```
+- **Framework:** [NestJS](https://nestjs.com/)
+- **Language:** TypeScript
+- **Database:** PostgreSQL 15
+- **ORM:** TypeORM
+- **Containerization:** Docker & Docker Compose
+- **API Documentation:** Swagger (OpenAPI)
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ pnpm run test
+## 🚀 Getting Started
 
-# e2e tests
-$ pnpm run test:e2e
+### Prerequisites
 
-# test coverage
-$ pnpm run test:cov
-```
+Ensure you have the following installed on your local machine:
 
-## Deployment
+- [Docker](https://www.docker.com/) & Docker Compose
+- _Optional:_ [pnpm](https://pnpm.io/) (if running without Docker)
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### 1. Running with Docker (Recommended)
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+The easiest way to get the project up and running is through Docker. This will spin up both the NestJS API and the isolated PostgreSQL database.
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+# Clone the repository
+git clone https://github.com/nick-0037/subtrack-api.git
+cd subtrack-api
+
+# Start the application and database in the background
+docker compose up -d --build
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The API will now be listening on `http://localhost:3000`.
 
-## Resources
+### 2. Running Locally (Development Mode)
 
-Check out a few resources that may come in handy when working with NestJS:
+If you prefer to run the Node.js process on your host machine while only keeping the Database in Docker:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+# Start only the PostgreSQL database container
+docker compose up db -d
 
-## Support
+# Install dependencies using pnpm
+pnpm install
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+# Start the application in watch mode
+pnpm run start:dev
+```
 
-## Stay in touch
+---
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## 📚 API Documentation (Swagger)
 
-## License
+This project features self-updating Swagger documentation. Once the server is running, navigate to the following URL to explore the endpoints, view DTO requirements, and interact with the API directly:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+👉 **[http://localhost:3000/api](http://localhost:3000/api)**
+
+_Note: Use the "Authorize" button at the top right of the Swagger UI to inject your JWT token after hitting the `/auth/login` endpoint._
+
+---
+
+## 🧪 Testing
+
+The project has a robust suite of unit tests ensuring the reliability of core domain logic (Services).
+
+```bash
+# Run all unit tests
+pnpm test
+
+# Run tests with coverage report
+pnpm test:cov
+```
+
+---
+
+## 👨‍💻 Architecture Highlights
+
+- **DTO Cleansing:** Request bodies are decoupled from internal user IDs to prevent privilege escalation.
+- **Dependency Injection:** Strict decoupling of modules (e.g., Subscriptions verifying against Categories) ensuring database integrity before saves.
+- **Multi-stage Builds:** The Dockerfile uses lightweight Alpine images and layer caching to reduce production image size significantly.
+
+---
+
+_Built with ❤️ for modern backend standards._
