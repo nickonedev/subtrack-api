@@ -1,115 +1,133 @@
-# 🚀 Subtrack API
+# Subtrack API
 
-> A robust, robust, tenant-isolated RESTful API for tracking subscriptions, financial categories, and recurring payments.
+> A tenant-isolated REST API for tracking subscriptions, spending categories and recurring payments.
 
-![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS_11-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_15-316192?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
-## 📖 Overview
+## Overview
 
-Subtrack API is designed to solve the problem of fragmented recurring expenses. It provides a solid backend foundation to manage users, group expenses into customizable categories, calculate billing cycles (weekly, monthly, yearly), and track individual payments with complete historical integrity via soft-deletes.
+Recurring expenses (streaming, software, gyms, hosting) are easy to lose track of. Subtrack is the backend for an app that keeps them in one place: users group subscriptions into categories, the API calculates when each one is due next, and every payment is recorded with a full history.
 
-All data is strictly **tenant-isolated**, ensuring that users only have access to their respective resources through secure JWT validation.
+Every category, subscription and payment belongs to the authenticated user. The user ID is taken from the JWT, never from the request body, so one user cannot read or modify another user's financial data.
 
-## ✨ Key Features
+## Key features
 
-- **🔒 Secure Authentication:** JWT-based user registration and login flows.
-- **🏢 Tenant Isolation:** Strict internal checks ensure users can only read, update, or delete their own data.
-- **💳 Subscription Engine:** Automatic calculation of next payment dates based on customizable billing cycles.
-- **📊 Payment History (Soft-Delete):** Track every payment safely. Instead of hard-deleting records, the system uses logical soft-deletes to maintain financial audit trails.
-- **🎨 Custom Categories:** Group subscriptions visually with custom names, hex colors, and emojis.
-- **🐳 Dockerized Infrastructure:** Fully optimized multi-stage `Dockerfile` and `docker-compose.yml` for zero-friction local development.
-- **🛡️ Type Safety & Validation:** End-to-end data validation using `class-validator` and DTOs.
-- **🧪 100% Test Coverage Strategy:** Comprehensive Jest unit tests with isolated service dependencies.
+- **JWT authentication**: registration and login with bcrypt-hashed passwords and Passport JWT guards.
+- **Per-user data isolation**: categories, subscriptions and payments are always queried by the user ID in the token.
+- **Billing-cycle engine**: the next payment date is calculated automatically from the start date and the cycle (weekly, monthly or yearly) using `date-fns`.
+- **Auditable payment history**: payments use soft deletes (`@DeleteDateColumn`), so removed records stay in the database for auditing.
+- **Custom categories**: names, hex colors and emoji icons for grouping subscriptions.
+- **Strict validation**: a global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` rejects unknown fields.
+- **Interactive docs**: Swagger UI with bearer-token support.
+- **Containerized**: a multi-stage Alpine `Dockerfile` and a `docker-compose.yml` that starts the API and PostgreSQL together.
+- **Tested**: 35 Jest unit tests across the service layer.
 
----
+## Architecture
 
-## 🛠️ Tech Stack
+```mermaid
+flowchart LR
+    Client -->|HTTP + JWT| API[NestJS API]
+    API --> Auth[Auth module]
+    API --> Cat[Categories module]
+    API --> Sub[Subscriptions module]
+    API --> Pay[Payments module]
+    Auth --> DB[(PostgreSQL)]
+    Cat --> DB
+    Sub --> DB
+    Pay --> DB
+```
 
-- **Framework:** [NestJS](https://nestjs.com/)
-- **Language:** TypeScript
-- **Database:** PostgreSQL 15
-- **ORM:** TypeORM
-- **Containerization:** Docker & Docker Compose
-- **API Documentation:** Swagger (OpenAPI)
+Each domain is its own NestJS module (controller, service, DTOs, TypeORM entity). Data model: a **user** has many **categories**, **subscriptions** and **payments**; a **subscription** optionally belongs to a **category** and has many **payments**.
 
----
+## Tech stack
 
-## 🚀 Getting Started
+| Layer | Technology |
+| --- | --- |
+| Framework | NestJS 11 |
+| Language | TypeScript |
+| Database | PostgreSQL 15 |
+| ORM | TypeORM |
+| Auth | Passport JWT, bcrypt |
+| Validation | class-validator, class-transformer |
+| Docs | Swagger (OpenAPI) |
+| Testing | Jest |
+| Infrastructure | Docker, Docker Compose |
+
+## API endpoints
+
+All endpoints except `/auth/*` require `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/auth/register` | Create an account |
+| POST | `/auth/login` | Get a JWT |
+| GET / POST | `/categories` | List or create categories |
+| GET / PATCH / DELETE | `/categories/:id` | Read, update or delete a category |
+| GET / POST | `/subscriptions` | List or create subscriptions |
+| GET / PATCH / DELETE | `/subscriptions/:id` | Read, update or delete a subscription |
+| GET / POST | `/payments` | List or record payments |
+| GET / PATCH / DELETE | `/payments/:id` | Read, update or soft-delete a payment |
+| GET / POST | `/users` | List or create users |
+| GET / PATCH / DELETE | `/users/:id` | Read, update or delete a user |
+
+Full request and response schemas are available in Swagger at `/api`.
+
+## Getting started
 
 ### Prerequisites
 
-Ensure you have the following installed on your local machine:
+- [Docker](https://www.docker.com/) and Docker Compose
+- Optional: Node.js 20+ and [pnpm](https://pnpm.io/) to run without Docker
 
-- [Docker](https://www.docker.com/) & Docker Compose
-- _Optional:_ [pnpm](https://pnpm.io/) (if running without Docker)
+### Environment variables
 
-### 1. Running with Docker (Recommended)
+Create a `.env` file in the project root:
 
-The easiest way to get the project up and running is through Docker. This will spin up both the NestJS API and the isolated PostgreSQL database.
+```env
+PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=subtrack
+JWT_SECRET=change-me
+```
+
+### Run with Docker (recommended)
 
 ```bash
-# Clone the repository
-git clone https://github.com/nick-0037/subtrack-api.git
+git clone https://github.com/nickonedev/subtrack-api.git
 cd subtrack-api
-
-# Start the application and database in the background
 docker compose up -d --build
 ```
 
-The API will now be listening on `http://localhost:3000`.
+The API listens on `http://localhost:3000`.
 
-### 2. Running Locally (Development Mode)
-
-If you prefer to run the Node.js process on your host machine while only keeping the Database in Docker:
+### Run locally
 
 ```bash
-# Start only the PostgreSQL database container
-docker compose up db -d
-
-# Install dependencies using pnpm
+docker compose up db -d   # start only PostgreSQL
 pnpm install
-
-# Start the application in watch mode
 pnpm run start:dev
 ```
 
----
+## API documentation
 
-## 📚 API Documentation (Swagger)
+With the server running, open **http://localhost:3000/api**. Call `POST /auth/login`, then click **Authorize** and paste the token to try the protected endpoints.
 
-This project features self-updating Swagger documentation. Once the server is running, navigate to the following URL to explore the endpoints, view DTO requirements, and interact with the API directly:
-
-👉 **[http://localhost:3000/api](http://localhost:3000/api)**
-
-_Note: Use the "Authorize" button at the top right of the Swagger UI to inject your JWT token after hitting the `/auth/login` endpoint._
-
----
-
-## 🧪 Testing
-
-The project has a robust suite of unit tests ensuring the reliability of core domain logic (Services).
+## Testing
 
 ```bash
-# Run all unit tests
-pnpm test
-
-# Run tests with coverage report
-pnpm test:cov
+pnpm test        # run unit tests
+pnpm test:cov    # run with a coverage report
 ```
 
----
+## Author
 
-## 👨‍💻 Architecture Highlights
-
-- **DTO Cleansing:** Request bodies are decoupled from internal user IDs to prevent privilege escalation.
-- **Dependency Injection:** Strict decoupling of modules (e.g., Subscriptions verifying against Categories) ensuring database integrity before saves.
-- **Multi-stage Builds:** The Dockerfile uses lightweight Alpine images and layer caching to reduce production image size significantly.
-
----
-
-_Built with ❤️ for modern backend standards._
+**Nick Sanchez**, Backend Developer
+[GitHub](https://github.com/nickonedev) · [LinkedIn](https://www.linkedin.com/in/nick-sanchez-277990314/)
