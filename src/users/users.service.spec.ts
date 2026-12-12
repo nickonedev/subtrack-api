@@ -96,6 +96,18 @@ describe('UsersService', () => {
       expect(mockUsersRepository.save).toHaveBeenCalled();
       expect(result).toEqual(mockUser);
     });
+
+    it('should hash a new password before saving', async () => {
+      (bcrypt.hash as jest.Mock).mockResolvedValue('new-hashed-password');
+      mockUsersRepository.findOneBy.mockResolvedValueOnce({ ...mockUser });
+
+      await service.update('uuid-1', { password: 'new-password' });
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('new-password', 10);
+      expect(mockUsersRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ password: 'new-hashed-password' }),
+      );
+    });
   });
 
   describe('remove', () => {

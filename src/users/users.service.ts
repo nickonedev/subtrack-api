@@ -44,7 +44,11 @@ export class UsersService {
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.findOne(id);
-    const updatedUser = Object.assign(user, updateUserDto);
+    const { password, ...changes } = updateUserDto;
+    const updatedUser = Object.assign(user, changes);
+    if (password) {
+      updatedUser.password = await bcrypt.hash(password, 10);
+    }
     return await this.usersRepository.save(updatedUser);
   }
 

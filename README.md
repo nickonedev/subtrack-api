@@ -18,14 +18,14 @@ Every category, subscription and payment belongs to the authenticated user. The 
 ## Key features
 
 - **JWT authentication**: registration and login with bcrypt-hashed passwords and Passport JWT guards.
-- **Per-user data isolation**: categories, subscriptions and payments are always queried by the user ID in the token.
+- **Per-user data isolation**: categories, subscriptions and payments are always queried by the user ID in the token, and account endpoints only allow access to your own user.
 - **Billing-cycle engine**: the next payment date is calculated automatically from the start date and the cycle (weekly, monthly or yearly) using `date-fns`.
 - **Auditable payment history**: payments use soft deletes (`@DeleteDateColumn`), so removed records stay in the database for auditing.
 - **Custom categories**: names, hex colors and emoji icons for grouping subscriptions.
 - **Strict validation**: a global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` rejects unknown fields.
 - **Interactive docs**: Swagger UI with bearer-token support.
 - **Containerized**: a multi-stage Alpine `Dockerfile` and a `docker-compose.yml` that starts the API and PostgreSQL together.
-- **Tested**: 35 Jest unit tests across the service layer.
+- **Tested**: 36 Jest unit tests across the service layer.
 
 ## Architecture
 
@@ -72,8 +72,7 @@ All endpoints except `/auth/*` require `Authorization: Bearer <token>`.
 | GET / PATCH / DELETE | `/subscriptions/:id` | Read, update or delete a subscription |
 | GET / POST | `/payments` | List or record payments |
 | GET / PATCH / DELETE | `/payments/:id` | Read, update or soft-delete a payment |
-| GET / POST | `/users` | List or create users |
-| GET / PATCH / DELETE | `/users/:id` | Read, update or delete a user |
+| GET / PATCH / DELETE | `/users/:id` | Read, update or delete your own account (other IDs return `403`) |
 
 Full request and response schemas are available in Swagger at `/api`.
 
@@ -97,6 +96,8 @@ DB_PASSWORD=postgres
 DB_NAME=subtrack
 JWT_SECRET=change-me
 ```
+
+`JWT_SECRET` is required: the API refuses to start without it.
 
 ### Run with Docker (recommended)
 
